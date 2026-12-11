@@ -1,0 +1,33 @@
+{
+	"required": true,
+	"minVersion": "0.8.5",
+	"package": "dev.vitrail.mixin.game",
+	"compatibilityLevel": "JAVA_21",
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"client": [
+		"FirstPersonHandsAndItemsRendererMixin",
+		"FrontendGpuDeviceMixin",
+		"GameRendererHandMixin",
+		"GameRendererTransparencyMixin",
+		"LevelRendererFeaturesMixin",
+		"LevelRendererMainPassMixin",
+		"PipelineBuilderMixin",
+		"PipelineCacheAccessor",
+		"RenderPipelinesAccessor",
+		"RenderTypeAccessor",
+		"RenderSystemAccessor",
+		"RenderSystemMixin",
+		"SkyRendererMixin",
+		"ShadowReuseExtractMixin",
+		"ShadowReuseGrouperMixin",
+		"ShadowReuseSimplePhaseMixin",
+		"ShadowReuseSubmitMixin",
+		"ShadowReuseTranslucentPhaseMixin",
+		"SPIRVModuleMixin",
+		"TextureManagerEntryAccessor",
+		"VulkanRenderPipelineAccessor",
+		"WakesShaderHooksMixin"
+	]
+}

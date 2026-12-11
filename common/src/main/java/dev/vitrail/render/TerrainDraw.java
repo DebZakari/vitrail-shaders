@@ -140,6 +140,9 @@ public final class TerrainDraw {
 
 	private Map<TerrainPass, TerrainProgram> programs = Map.of();
 
+	/** Whether a terrain program past one subpass slice was already refused, so it is said once. */
+	private boolean slicedRefused;
+
 	/** The last pipeline {@link #owner} was asked about, and the answer it gave. */
 	private RenderPipeline lastBound;
 
@@ -882,6 +885,15 @@ public final class TerrainDraw {
 			return null;
 		}
 
+		// Past one subpass slice the game's own shader draws the pass. Slicing a geometry program
+		// is drawn once per subpass by the family that records its draws, and the chunk draws are
+		// Sodium's: it records each batch once under subpass nought, so outputs past the fourth
+		// would hold whatever the target carried instead. Handing those back is the steady answer,
+		// where drawing slice nought alone would paint the deferred stage's later buffers stale.
+		if (draw.sliced(draw.programs.get(drawn))) {
+			return null;
+		}
+
 		try {
 			return draw.prepare(drawn, format, atlas);
 		} catch (GpuDeviceLossException e) {
@@ -1001,7 +1013,9 @@ public final class TerrainDraw {
 
 		TerrainProgram program = draw.programs.get(drawn);
 
-		return program == null ? null : program.descriptor(colour, depth);
+		// The same refusal the pipeline gives, for the same reason: steering Sodium's pass onto a
+		// split descriptor while its own shader draws it would refuse at setPipeline by name.
+		return program == null || draw.sliced(program) ? null : program.descriptor(colour, depth);
 	}
 
 	/**
@@ -1023,6 +1037,29 @@ public final class TerrainDraw {
 	 */
 	private boolean shown() {
 		return !this.chainRuns || this.owner.drawable();
+	}
+
+	/**
+	 * Whether this program was built as more than one subpass slice, said once: on a backend that
+	 * compiles per subpass of at most four colour attachments. The families that record their own
+	 * draws run theirs once per slice; the chunk draws are Sodium's and run once, under subpass
+	 * nought, so a sliced terrain program keeps the game's own shader rather than writing its
+	 * first four buffers and leaving the rest stale for the deferred stage to read.
+	 */
+	private boolean sliced(TerrainProgram program) {
+		if (program == null || program.slices() <= 1) {
+			return false;
+		}
+
+		if (!this.slicedRefused) {
+			this.slicedRefused = true;
+			Vitrail.logger().warn("A pack terrain program writes past four colour attachments, "
+					+ "which this backend compiles per subpass of four, and Sodium records each "
+					+ "chunk draw once under the first subpass: the game's own shader draws the "
+					+ "chunk passes until the pack is read again");
+		}
+
+		return true;
 	}
 
 	private RenderPipeline prepare(TerrainPass pass, VertexFormat format, GpuTextureView atlas) {

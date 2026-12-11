@@ -104,6 +104,25 @@ abstract class FamilyProgram implements DumpedProgram {
 	}
 
 	/**
+	 * How many subpass pipelines this program was built as: more than one only where the backend
+	 * compiles per subpass of at most four colour attachments and the program writes past them.
+	 *
+	 * @see GeometryProgram#slices
+	 */
+	int slices() {
+		return this.body.slices();
+	}
+
+	/**
+	 * The pipeline compiled for one subpass, in the order the descriptor lays them out.
+	 *
+	 * @see GeometryProgram#pipelineForSlice
+	 */
+	RenderPipeline pipelineForSlice(int slice) {
+		return this.body.pipelineForSlice(slice);
+	}
+
+	/**
 	 * Rotates the ring buffer, once the frame's draw has been recorded.
 	 *
 	 * @see GeometryProgram#rotate

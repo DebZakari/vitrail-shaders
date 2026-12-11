@@ -82,12 +82,12 @@ public final class PanelButton extends Button {
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		ScreenDraw.button(graphics, getX(), getY(), getWidth(), getHeight(),
-				isHoveredOrFocused(), !isActive());
+				(isHovered() || isFocused()), !isActive());
 
 		if (this.icon != null) {
 			this.icon.draw(graphics, getX() + (getWidth() - this.icon.width()) / 2,
 					getY() + (getHeight() - this.icon.height()) / 2,
-					isActive() && isHoveredOrFocused() ? ICON_LIT : ICON_REST);
+					isActive() && (isHovered() || isFocused()) ? ICON_LIT : ICON_REST);
 
 			return;
 		}

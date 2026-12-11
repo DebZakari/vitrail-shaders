@@ -2,7 +2,7 @@ package dev.vitrail.screen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -43,16 +43,16 @@ public final class TextureButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		// Grey wins over lit, which is the order the game's own image button reads them in.
 		int row = this.v;
 		if (!isActive()) {
 			row = this.v + this.step * 2;
-		} else if (isHoveredOrFocused()) {
+		} else if ((isHovered() || isFocused())) {
 			row = this.v + this.step;
 		}
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, getX(), getY(), this.u, row,
+		graphics.blit(GuiPipeline.TEXTURED, this.texture, getX(), getY(), this.u, row,
 				this.width, this.height, ATLAS, ATLAS);
 	}
 }

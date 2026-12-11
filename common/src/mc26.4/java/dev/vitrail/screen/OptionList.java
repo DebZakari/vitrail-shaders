@@ -18,13 +18,12 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -88,7 +87,7 @@ public final class OptionList extends WidgetList<OptionList.BaseEntry> {
 		Identifier texture = this.minecraft.level == null
 				? Screen.MENU_BACKGROUND
 				: IN_WORLD_BACKGROUND;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), getRight(),
+		graphics.blit(GuiPipeline.TEXTURED, texture, getX(), getY(), getRight(),
 				getBottom() + (int) scrollAmount(), getWidth(), getHeight(), 32, 32);
 	}
 
@@ -174,6 +173,7 @@ public final class OptionList extends WidgetList<OptionList.BaseEntry> {
 
 		protected BaseEntry() {
 		}
+
 	}
 
 	/** One row of cells, laid out across the width the list gives it. */
@@ -195,8 +195,7 @@ public final class OptionList extends WidgetList<OptionList.BaseEntry> {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-				boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			this.lastWidth = Math.max(1, getContentWidth());
 			this.lastX = getContentX();
 
@@ -205,11 +204,11 @@ public final class OptionList extends WidgetList<OptionList.BaseEntry> {
 
 			for (int i = 0; i < this.cells.size(); i++) {
 				PageWidget cell = this.cells.get(i);
-				boolean under = (hovered && under(mouseX) == i) || getFocused() == cell;
+				boolean under = (hovered && under(graphics.mouseX()) == i) || getFocused() == cell;
 
 				cell.place(new ScreenRectangle(getContentX() + (int) ((each + CELL_GAP) * i),
 						getContentY(), (int) each, getContentHeight() + 2));
-				cell.draw(graphics, mouseX, mouseY, under);
+				cell.draw(graphics, graphics.mouseX(), graphics.mouseY(), under);
 
 				this.host.hovered(cell, under);
 			}
@@ -221,9 +220,9 @@ public final class OptionList extends WidgetList<OptionList.BaseEntry> {
 		 * a click landing in the gap between two cells then goes to one of them rather than to nothing.
 		 */
 		private int under(int mouseX) {
-			float across = (float) Mth.clamp(mouseX - this.lastX, 0, this.lastWidth) / this.lastWidth;
+			float across = (float) Math.clamp(mouseX - this.lastX, 0, this.lastWidth) / this.lastWidth;
 
-			return Mth.clamp((int) Math.floor(this.cells.size() * across), 0, this.cells.size() - 1);
+			return Math.clamp((int) Math.floor(this.cells.size() * across), 0, this.cells.size() - 1);
 		}
 
 		@Override
@@ -316,8 +315,7 @@ public final class OptionList extends WidgetList<OptionList.BaseEntry> {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-				boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int x = getX();
 			int y = getY();
 			int width = getWidth();
@@ -331,11 +329,11 @@ public final class OptionList extends WidgetList<OptionList.BaseEntry> {
 					(x + width) - 10 - this.tools.width(), y + 5, y + 15);
 
 			if (this.backRow != null) {
-				this.backRow.draw(graphics, x, y, BUTTON_HEIGHT, mouseX, mouseY, a, hovered);
+				this.backRow.draw(graphics, x, y, BUTTON_HEIGHT, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks(), hovered);
 			}
 
-			this.tools.drawRightAligned(graphics, (x + width) - 3, y, BUTTON_HEIGHT, mouseX, mouseY,
-					a, hovered);
+			this.tools.drawRightAligned(graphics, (x + width) - 3, y, BUTTON_HEIGHT, graphics.mouseX(), graphics.mouseY(),
+					graphics.partialTicks(), hovered);
 
 			Font font = Minecraft.getInstance().font;
 			tooltip(graphics, font, this.reset, RESET_TOOLTIP);
