@@ -2,6 +2,7 @@ package dev.vitrail.render;
 
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.pipeline.variant.ParticleRenderPipelineVariant;
 
@@ -12,8 +13,8 @@ import org.jspecify.annotations.Nullable;
  * only one of the two, one method each, so that the tables keyed on them are shared and the
  * difference lives in one file per game.
  * <p>
- * <strong>This is the 26.3 half.</strong> One constant was renamed and three were dropped, and each
- * method says which:
+ * <strong>This is the 26.4 half.</strong> The game's pipelines are built from named variants
+ * rather than kept as constants, and each method says how this game differs:
  * <ul>
  * <li>{@code ARMOR_TRANSLUCENT} is {@code WOLF_ARMOR_CRACKS}, the same pipeline under a name for its
  * one caller: the location is still {@code pipeline/armor_translucent} and the builder is the same
@@ -21,15 +22,17 @@ import org.jspecify.annotations.Nullable;
  * <li>The two text backgrounds are gone. 26.3 merged {@code text_background} into {@code text}, and a
  * text display submits its box as text, so the box reaches the engine on the text rows it already
  * has and these two rows are simply not made.</li>
- * <li>The two weather pipelines are one, {@code WEATHER}, which is the old non writing one: the same
- * snippet and the same depth state, a test and no write. The one that wrote depth is gone with the
- * transparency chain that picked it; under improved transparency the weather is drawn through the
- * order independent set, which does not come in by the weather's door at all. This engine builds
- * the one that wrote depth again, out of the same snippet, for a pack asking for
- * {@code rain.depth}.</li>
+ * <li>The weather comes from the {@code WEATHER} particle variant, a test and no write. The one
+ * that wrote depth is gone with the transparency chain that picked it; under improved
+ * transparency the weather is drawn through the order independent set, which does not come in by
+ * the weather's door at all. This engine copies the variant with the depth write switched on,
+ * for a pack asking for {@code rain.depth}.</li>
  * </ul>
  */
 public final class GamePipelines {
+
+	/** The weather that writes depth, built at the first question. */
+	private static @Nullable RenderPipeline weatherDepthWrite;
 
 	private GamePipelines() {
 	}
@@ -88,12 +91,28 @@ public final class GamePipelines {
 	}
 
 	/**
-	 * The weather that writes depth, which this game no longer keeps: built as 26.2 built
-	 * {@code WEATHER_DEPTH_WRITE}, from the weather's own snippet and the depth state it carries, a
-	 * test and a write, under a location of this engine's. The game never draws with it; it is the
-	 * pipeline a pack's weather program is made from where the pack asks for {@code rain.depth}.
+	 * The weather that writes depth, which this game no longer keeps: the {@code WEATHER} variant
+	 * copied with the write switched on and everything else (its colour state, its test, its bias
+	 * and stencil) kept, under the variant name {@code weather_depth_write} so the pipeline it
+	 * builds carries a location of its own. The game never draws with it; it is the pipeline a
+	 * pack's weather program is made from where the pack asks for {@code rain.depth}.
 	 */
-	public static @Nullable RenderPipeline weatherDepthWrite() {
-		return null;
+	public static RenderPipeline weatherDepthWrite() {
+		RenderPipeline built = weatherDepthWrite;
+		if (built == null) {
+			ParticleRenderPipelineVariant weather = ParticleRenderPipelineVariant.WEATHER;
+			DepthStencilState state = weather.nonOitDepthStencilState();
+			built = RenderPipelines.particle(new RenderPipelines.ParticleParameters(
+					new ParticleRenderPipelineVariant("weather_depth_write",
+							weather.nonOitColorTargetState(),
+							new DepthStencilState(state.depthTest(), true,
+									state.depthBiasScaleFactor(), state.depthBiasConstant(),
+									state.stencilTest()),
+							weather.supportsOit(), weather.cull()),
+					null));
+			GamePipelines.weatherDepthWrite = built;
+		}
+
+		return built;
 	}
 }
