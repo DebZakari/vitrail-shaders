@@ -11,6 +11,26 @@ publishing a jar named after one thing and built from another.
 Everything is a pre-release while the version stays under `1.0.0`. Nothing here is a promise about
 what the next one holds.
 
+## 0.13.0-beta.vultrum.9
+
+**Sodium:** on Minecraft 26.4 this build takes Sodium 0.9.4. Checked in game on Minecraft 26.4
+with Sodium 0.9.4 and Complementary Unbound r5.10. For Minecraft 26.3, use build `.8` instead.
+
+A build of 0.13.0-beta made for [Vultrum](https://github.com/DebZakari/Vultrum), under Vitrail's
+LGPL 3.0 licence. It retains the previous build's optimizations and fixes. Report its bugs to
+Vultrum's issues, not to Vitrail's.
+
+### Added
+
+- **Minecraft 26.4.** This build runs shader packs on Minecraft 26.4, where the game draws its
+  passes and pipelines differently from 26.2 and 26.3.
+
+### Fixed
+
+- **A pack that asks rain to write depth gets it on Minecraft 26.4.** Where the pack sets
+  `rain.depth`, the weather now draws with depth writing, as it does on 26.2 and 26.3, instead
+  of the game keeping its own weather shader.
+
 ## 0.13.0-beta.vultrum.8
 
 **Sodium:** on Minecraft 26.3 this build takes any Sodium 0.9.3. Checked in game on
